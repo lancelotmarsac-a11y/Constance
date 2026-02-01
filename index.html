@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>💘 Pour Constance</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      width: 340px;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      color: #e63946;
+    }
+
+    img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin: 5px;
+      border: 3px solid #ff4d6d;
+    }
+
+    .photos {
+      display: flex;
+      justify-content: center;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin: 10px;
+      transition: all 0.3s ease;
+    }
+
+    #yes {
+      background: #ff4d6d;
+      color: white;
+      font-size: 20px;
+    }
+
+    /* Démarre normal, devient fixed ensuite */
+    #no {
+      background: #adb5bd;
+      position: relative;
+      z-index: 1;
+    }
+
+    #buttons {
+      margin-top: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MUSIQUE -->
+  <audio id="music" loop>
+    <source src="musique.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="card" id="card">
+
+    <h1>💕 Constance 💕</h1>
+
+    <div class="photos">
+      <img src="photo1.jpg">
+      <img src="photo2.jpg">
+    </div>
+
+    <p id="line1"></p>
+    <p id="line2"></p>
+
+    <div id="buttons" style="display:none;">
+      <button id="yes">OUI 😍</button>
+      <button id="no">Non 😔</button>
+    </div>
+
+  </div>
+
+  <script>
+
+    const music = document.getElementById("music");
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const card = document.getElementById("card");
+    const line1 = document.getElementById("line1");
+    const line2 = document.getElementById("line2");
+    const buttons = document.getElementById("buttons");
+
+    let yesSize = 20;
+    let noIsFixed = false;
+    let finished = false;
+
+    // Textes
+    const text1 = "J’ai une question de la plus haute importance pour toi… 🙈";
+    const text2 = "Est-ce que tu voudrais être ma Valentine ❤️ ?";
+
+    let index1 = 0;
+    let index2 = 0;
+
+    // Machine à écrire ligne 1
+    function typeLine1() {
+      if (index1 < text1.length) {
+        line1.textContent += text1.charAt(index1);
+        index1++;
+        setTimeout(typeLine1, 50);
+      } else {
+        setTimeout(() => {
+          typeLine2();
+        }, 10000);
+      }
+    }
+
+    // Machine à écrire ligne 2
+    function typeLine2() {
+      if (index2 < text2.length) {
+        line2.textContent += text2.charAt(index2);
+        index2++;
+        setTimeout(typeLine2, 50);
+      } else {
+        setTimeout(() => {
+          buttons.style.display = "flex";
+        }, 5000);
+      }
+    }
+
+    // Démarrage
+    typeLine1();
+
+    // Volume constant
+    music.volume = 0.4;
+
+    // Musique au premier clic
+    document.addEventListener("click", () => {
+      if (music.paused) music.play();
+    }, { once: true });
+
+    // Bouton NON intelligent
+    noBtn.addEventListener("mouseover", () => {
+      if (finished) return;
+
+      // Premier passage en fixed
+      if (!noIsFixed) {
+        const r = noBtn.getBoundingClientRect();
+        noBtn.style.position = "fixed";
+        noBtn.style.left = `${r.left}px`;
+        noBtn.style.top = `${r.top}px`;
+        noIsFixed = true;
+      }
+
+      const padding = 30;
+      const rect = noBtn.getBoundingClientRect();
+
+      const safeZones = [
+        {
+          xMin: padding,
+          xMax: window.innerWidth * 0.35 - rect.width,
+          yMin: padding,
+          yMax: window.innerHeight - rect.height - padding
+        },
+        {
+          xMin: window.innerWidth * 0.65,
+          xMax: window.innerWidth - rect.width - padding,
+          yMin: padding,
+          yMax: window.innerHeight - rect.height - padding
+        }
+      ];
+
+      const zone = safeZones[Math.floor(Math.random() * safeZones.length)];
+
+      const newX = Math.random() * (zone.xMax - zone.xMin) + zone.xMin;
+      const newY = Math.random() * (zone.yMax - zone.yMin) + zone.yMin;
+
+      noBtn.style.left = `${newX}px`;
+      noBtn.style.top = `${newY}px`;
+
+      yesSize += 5;
+      yesBtn.style.fontSize = yesSize + "px";
+    });
+
+    // Bouton OUI ❤️
+    yesBtn.addEventListener("click", () => {
+
+      finished = true;
+
+      card.innerHTML = `
+        <h1>YEEEEES 🫶🏻🫶🏻🫶🏻</h1>
+        <h2>Tu viens de rendre Lancelot très très heureux 🥰</h2>
+        <p>Bloque ta soirée du samedi 14 du coup 🙃💕</p>
+      `;
+
+      music.play();
+    });
+
+  </script>
+
+</body>
+
+</html>
